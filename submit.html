@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文字云 - 提交关键字</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      padding: 40px 30px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 28px;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #888;
+      font-size: 15px;
+      margin-bottom: 30px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 14px 18px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      font-size: 18px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #667eea;
+    }
+
+    button {
+      padding: 14px 24px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    button:hover { transform: scale(1.05); }
+    button:active { transform: scale(0.95); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .toast {
+      position: fixed;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: #4caf50;
+      color: white;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.error {
+      background: #f44336;
+    }
+
+    .history {
+      margin-top: 24px;
+      text-align: left;
+    }
+
+    .history h3 {
+      font-size: 14px;
+      color: #aaa;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-tag {
+      background: #f0f0f5;
+      color: #555;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .count-info {
+      margin-top: 20px;
+      color: #aaa;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💬 文字云</h1>
+    <p class="subtitle">输入一个关键字，马上出现在大屏幕上！</p>
+
+    <div class="input-group">
+      <input type="text" id="wordInput" placeholder="输入关键字..." maxlength="20" autofocus>
+      <button id="submitBtn" onclick="submitWord()">送出</button>
+    </div>
+
+    <div class="history" id="historySection" style="display:none;">
+      <h3>你提交的词</h3>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <p class="count-info" id="countInfo"></p>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/11.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDA9t_uTcAnVZe4yzJI-A2L0C0gAMqLw74",
+      authDomain: "my-teaching-tools-99e9c.firebaseapp.com",
+      projectId: "my-teaching-tools-99e9c",
+      storageBucket: "my-teaching-tools-99e9c.firebasestorage.app",
+      messagingSenderId: "997034953644",
+      appId: "1:997034953644:web:ddc7c833850d35f73fc809"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const wordsRef = collection(db, "wordcloud_words");
+
+    // 即时监听总数
+    onSnapshot(wordsRef, (snapshot) => {
+      document.getElementById("countInfo").textContent =
+        `目前共有 ${snapshot.size} 个关键字`;
+    });
+
+    const myWords = [];
+
+    window.submitWord = async function() {
+      const input = document.getElementById("wordInput");
+      const btn = document.getElementById("submitBtn");
+      const word = input.value.trim();
+
+      if (!word) {
+        showToast("请输入关键字！", true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "送出中...";
+
+      try {
+        await addDoc(wordsRef, {
+          word: word,
+          created_at: serverTimestamp()
+        });
+
+        myWords.push(word);
+        updateHistory();
+        input.value = "";
+        input.focus();
+        showToast(`「${word}」已送出！`);
+      } catch (err) {
+        console.error(err);
+        showToast("送出失败，请再试一次", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "送出";
+      }
+    };
+
+    function updateHistory() {
+      const section = document.getElementById("historySection");
+      const list = document.getElementById("historyList");
+      section.style.display = "block";
+      list.innerHTML = myWords.map(w =>
+        `<span class="history-tag">${w}</span>`
+      ).join("");
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "toast" + (isError ? " error" : "");
+      requestAnimationFrame(() => toast.classList.add("show"));
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    // Enter 键送出
+    document.getElementById("wordInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitWord();
+    });
+  </script>
+</body>
+</html>

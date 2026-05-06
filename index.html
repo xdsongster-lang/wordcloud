@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>即时文字云工具</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      text-align: center;
+      max-width: 500px;
+    }
+    h1 {
+      font-size: 48px;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .subtitle {
+      color: rgba(255,255,255,0.6);
+      font-size: 18px;
+      margin-bottom: 50px;
+    }
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    a {
+      display: block;
+      padding: 28px 24px;
+      border-radius: 16px;
+      text-decoration: none;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    a:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    }
+    .card-submit {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+    .card-display {
+      background: linear-gradient(135deg, #f093fb, #f5576c);
+    }
+    .card-icon { font-size: 36px; margin-bottom: 8px; }
+    .card-title { font-size: 22px; font-weight: 700; color: white; margin-bottom: 6px; }
+    .card-desc { font-size: 15px; color: rgba(255,255,255,0.8); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💬 即时文字云</h1>
+    <p class="subtitle">课堂互动工具 · 即时更新</p>
+    <div class="cards">
+      <a href="submit.html" class="card-submit">
+        <div class="card-icon">📱</div>
+        <div class="card-title">学生提交页</div>
+        <div class="card-desc">输入关键字，马上出现在大屏幕上</div>
+      </a>
+      <a href="display.html" class="card-display">
+        <div class="card-icon">🖥️</div>
+        <div class="card-title">老师展示页</div>
+        <div class="card-desc">即时文字云 · 支持全屏投影</div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>
